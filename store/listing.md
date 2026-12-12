@@ -68,7 +68,9 @@ Doesn't collect personal data. Policy text is in `store/PRIVACY.md`. Host it som
 
 ## Assets in this folder
 - `logo-300.png`: store logo (300×300)
-- `screenshots/01–04.png`: 1280×800 screenshots
+- `screenshots/01–05.png`: 1280×800 screenshots
+- `promo-small-440x280.png`: small promotional tile
+- `promo-large-1400x560.png`: large promotional tile
 
 ## Notes for certification
 To test: install the extension, open any public PDF, then click the PDF Dark toolbar icon. Press D to cycle dark styles, S for the sidebar, ? for all shortcuts.
