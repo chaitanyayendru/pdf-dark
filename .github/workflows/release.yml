@@ -35,7 +35,7 @@ jobs:
           V="${GITHUB_REF_NAME#v}"
           awk -v v="$V" '$0 ~ "^## \\[?"v"\\]?" {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
-          printf '\n---\n**Install:** download the zip → `edge://extensions` → Developer mode → drag the zip in, or unzip and *Load unpacked*.\n' >> notes.md
+          printf '\n---\n**Install:** download and unzip the zip → `edge://extensions` → Developer mode → *Load unpacked* → pick the unzipped folder.\n' >> notes.md
 
       - name: Publish GitHub release
         env:
