@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Checks (syntax, manifest policy, vendored PDF.js vs npm)
+        run: VERIFY_UPSTREAM=1 bash scripts/check.sh
+
+      - name: Build store package
+        run: bash scripts/package.sh
+
+      - name: Package summary
+        run: |
+          ZIP=$(ls dist/*.zip)
+          echo "### 📦 $(basename "$ZIP")" >> "$GITHUB_STEP_SUMMARY"
+          echo "Size: $(du -h "$ZIP" | cut -f1), files: $(unzip -Z1 "$ZIP" | wc -l)" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256: \`$(sha256sum "$ZIP" | cut -d' ' -f1)\`" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.wasm binary
+*.bcmap binary
+*.pfb binary
+*.icc binary
+*.ttf binary
+lib/** linguist-vendored
