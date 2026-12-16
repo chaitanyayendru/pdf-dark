@@ -31,6 +31,15 @@ and choose the unzipped folder.
 
 ## Features
 
+### New in 2.1
+
+| Feature | How |
+|---|---|
+| **One button for every tab** | Click the toolbar icon (or **Alt+Shift+D**) on any tab. A PDF opens in the dark viewer, a Word/Markdown/text/CSV file opens in the dark document viewer, and a normal **website turns dark in place**. Click again to undo. The badge shows **ON** while a page is dark |
+| **Dark document viewer** | DOCX, Markdown, TXT/log and CSV/TSV are rendered as real dark HTML (not an inverted picture), with themes, font size, serif or sans, line width and a headings outline |
+| **Always-dark websites** | Right-click the toolbar icon → **Always use dark mode on this site**. You grant access to that one site only, and you can remove it under **?** → *Always-dark websites* |
+| **Local files without file access** | Clicking on a local file explains how to turn on *Allow access to file URLs* instead of showing an empty viewer |
+
 ### New in 2.0
 
 | Feature | How |
@@ -49,8 +58,8 @@ and choose the unzipped folder.
 
 | Feature | How |
 |---|---|
-| Open the current PDF dark | Toolbar icon or **Alt+Shift+D**. On a non-PDF page, this opens an empty viewer |
-| Open a linked PDF | Right-click the link and choose **Open PDF in dark mode** |
+| Open the current tab dark | Toolbar icon or **Alt+Shift+D** (PDF, document or website) |
+| Open a linked file | Right-click the link and choose **Open in dark mode** |
 | Local files | **Open**, Ctrl+O or drag and drop |
 | Dark styles | **D** cycles Invert → Smart → Off. Your choice is remembered |
 | Brightness / contrast / warmth | **T** or ☀. Works in every style. Warmth adds a sepia tint for night reading |
@@ -75,13 +84,22 @@ and choose the unzipped folder.
 
 ## Security model
 
-- **Permissions:** only `activeTab`, `contextMenus` and `storage`. There are no
-  content scripts and no standing access to any site.
-- **Per-site opt-in only.** The viewer asks for access to one origin, and only when
-  a download fails. You can revoke it on the extension's Details page.
-- **No remote code.** PDF.js 6.5.438 is vendored from npm (integrity-checked).
-  `lib/SHA256SUMS` pins the vendored files, and `scripts/package.sh` refuses to
-  build if they don't match. The CSP is `script-src 'self' 'wasm-unsafe-eval'` with
+- **Permissions:** only `activeTab`, `contextMenus`, `scripting` and `storage`. There
+  is no standing access to any site and no static content scripts.
+- **Website dark mode is CSS only.** A click inserts one stylesheet
+  (`content/site-dark.css`) into that tab through `activeTab`. No script reads the
+  page; the only code that runs there checks whether the dark stylesheet is active.
+- **Per-site opt-in only.** *Always dark* asks for access to that one origin and
+  registers the same stylesheet for it. Removing the site unregisters the
+  stylesheet and gives the access back. The viewers ask for one origin, and only
+  when a download fails.
+- **Documents are sanitized.** DOCX (mammoth) and Markdown (marked) output goes
+  through DOMPurify. Scripts, event handlers, forms, iframes, SVG and inline styles
+  are stripped. Remote images are never fetched; the CSP blocks them anyway.
+- **No remote code.** PDF.js 6.5.438, mammoth 1.13.1, marked 18.4.2 and
+  DOMPurify 3.5.1 are vendored from npm (integrity-checked). `lib/SHA256SUMS` and
+  `lib/docs/SHA256SUMS` pin them, CI compares them byte for byte with npm, and
+  `scripts/package.sh` refuses to build if they don't match. The CSP is `script-src 'self' 'wasm-unsafe-eval'` with
   `default-src 'none'`.
 - **PDF JavaScript is never executed.** Forms aren't interactive and XFA is off.
   Outline and link URLs are restricted to http and https, and external links open
@@ -90,9 +108,10 @@ and choose the unzipped folder.
   PDF's contents (no URLs or file names). Positions are capped at 200 documents.
 - **Read aloud is on-device by default.** Only voices that run locally are offered.
   Edge's "Online (Natural)" voices send the text being read to Microsoft, so they
-  sit behind a clearly labelled opt-in checkbox. The bytes handed from the background
-  worker to the viewer are deleted when they're read, or within 10 minutes.
-  The extension makes no network calls except fetching the PDF you asked for.
+  sit behind a clearly labelled opt-in checkbox.
+- **No other network use.** The bytes handed from the background worker to a viewer
+  are deleted when they're read, or within 10 minutes. The extension makes no
+  network calls except fetching the file you asked to open.
 
 ## Publish to Microsoft Edge Add-ons
 
@@ -130,10 +149,11 @@ The scripts below need bash, Node and Python. On Windows, use WSL or Git Bash.
 one-time developer fee. It asks for a 128×128 icon (`icons/icon128.png`) and the
 same permission justifications.
 
-## Updating PDF.js
+## Updating vendored libraries
 
 ```bash
-bash scripts/vendor-pdfjs.sh 6.6.0   # or no argument for the pinned version
+bash scripts/vendor-pdfjs.sh 6.6.0   # PDF.js (no argument = pinned version)
+bash scripts/vendor-docs.sh          # mammoth, marked, DOMPurify (edit versions in the script)
 ```
 
 Check the PDF.js release notes first, because `viewer/*.js` depends on the
@@ -143,8 +163,12 @@ Check the PDF.js release notes first, because `viewer/*.js` depends on the
 
 ```
 manifest.json          MV3 manifest, permissions, CSP
-background.js          toolbar/shortcut/context menu; fetch while activeTab is valid
-shared/store.js        one-shot IndexedDB hand-off of PDF bytes
+background.js          toolbar click routing (PDF / document / website), context menus
+content/site-dark.css  website dark-mode stylesheet (inserted on click or for opted-in sites)
+shared/store.js        one-shot IndexedDB hand-off of file bytes
+shared/kinds.js        file-type detection (magic bytes, extension, Content-Type)
+shared/sites.js        always-dark sites: per-origin permission + registered stylesheet
+viewer/doc.*           dark document viewer (DOCX, Markdown, TXT, CSV/TSV)
 viewer/viewer.*        viewer page, controls, keyboard, loading
 viewer/sidebar.js      outline + lazy thumbnails
 viewer/prefs.js        settings, night tuning, reading positions
@@ -154,9 +178,10 @@ viewer/speech.js       read aloud with sentence tracking
 viewer/palette.js      Ctrl+K command palette + fuzzy matching
 viewer/extras.js       reading ruler, auto-scroll, circadian warmth, time-left
 lib/                   vendored PDF.js (+ cmaps, fonts, wasm, LICENSE, SHA256SUMS)
+lib/docs/              vendored mammoth, marked, DOMPurify (+ licenses, SHA256SUMS)
 icons/                 toolbar icons
 store/                 listing copy, privacy policy, logo, screenshots
-scripts/               check.sh (CI checks), package.sh, vendor-pdfjs.sh, make-icons.py
+scripts/               check.sh (CI checks), package.sh, vendor-pdfjs.sh, vendor-docs.sh, make-icons.py
 docs/                  GitHub Pages site (landing page + privacy policy)
 .github/               CI, CodeQL, release workflow, issue/PR templates, Dependabot
 ```
@@ -167,5 +192,10 @@ docs/                  GitHub Pages site (landing page + privacy policy)
   in this viewer. Back returns to Edge's viewer.
 - There is no auto-open for every PDF, because that would need permanent access
   to all sites.
+- Website dark mode is a smart invert, not a per-site theme. Most sites look right,
+  but sites that are already dark turn light (click again), and some
+  CSS-background images stay inverted.
+- Old `.doc`, `.xlsx`, `.pptx` and EPUB aren't supported. DOCX layout is simplified
+  to readable HTML (no page layout, headers or footers).
 - There is no printing yet; use **Save** and print from Edge's viewer.
 - Forms and annotations aren't supported, by design.

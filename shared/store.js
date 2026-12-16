@@ -1,4 +1,4 @@
-// Short-lived hand-off of PDF bytes from the service worker to the viewer tab.
+// Short-lived hand-off of document bytes (PDF, DOCX, text…) from the service worker to the viewer tab.
 // Records are deleted the moment the viewer reads them; anything never picked
 // up is purged after TTL_MS. Nothing here is ever sent off the machine.
 
@@ -22,11 +22,11 @@ function done(tx) {
   });
 }
 
-export async function putPdf(id, src, data) {
+export async function putPdf(id, src, data, kind = 'pdf') {
   const db = await openDb();
   try {
     const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put({ id, src, data, created: Date.now() });
+    tx.objectStore(STORE).put({ id, src, data, kind, created: Date.now() });
     await done(tx);
   } finally {
     db.close();

@@ -13,7 +13,7 @@ python3 -c 'import json;json.load(open("manifest.json"))'
 for f in background.js shared/*.js viewer/*.js; do
   node --check "$f" 2>/dev/null || node --input-type=module --check < "$f"
 done
-( cd lib && sha256sum -c SHA256SUMS --quiet ) || { echo "lib/ hashes don't match SHA256SUMS"; exit 1; }
+( cd lib && sha256sum -c SHA256SUMS --quiet ) && ( cd lib/docs && sha256sum -c SHA256SUMS --quiet ) || { echo "lib/ hashes don't match SHA256SUMS"; exit 1; }
 test -f icons/icon128.png || { echo "Run scripts/make-icons.py first"; exit 1; }
 
 mkdir -p dist
@@ -21,7 +21,7 @@ rm -f "$OUT"
 python3 - "$OUT" <<'EOF'
 import sys, zipfile, pathlib
 out = sys.argv[1]
-include = ['manifest.json', 'background.js', 'shared', 'viewer', 'lib', 'icons']
+include = ['manifest.json', 'background.js', 'shared', 'viewer', 'content', 'lib', 'icons']
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for item in include:
         p = pathlib.Path(item)

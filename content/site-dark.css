@@ -1,0 +1,23 @@
+/* Website dark mode. Inserted only into a tab the user clicked (activeTab) or, for
+   sites the user opted in to, registered for that one site. Setting
+   data-pdf-dark="off" on <html> switches it off without removing the stylesheet. */
+html:not([data-pdf-dark="off"]) {
+  filter: invert(0.9) hue-rotate(180deg) !important;
+  background-color: #fff !important;
+}
+
+/* Flip media back so photos and video look normal. */
+html:not([data-pdf-dark="off"]) :is(img, video, canvas, iframe, embed, object, picture > source,
+  [style*="background-image"], [style*="background: url"], [style*="background:url"]) {
+  filter: invert(1) hue-rotate(180deg) !important;
+}
+
+/* Don't double-flip an image that sits inside a flipped background-image box. */
+html:not([data-pdf-dark="off"]) [style*="background-image"] :is(img, video, canvas) {
+  filter: none !important;
+}
+
+html:not([data-pdf-dark="off"]) ::selection {
+  background: #0d4fd6 !important;
+  color: #fff !important;
+}

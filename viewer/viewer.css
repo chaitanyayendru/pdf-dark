@@ -251,7 +251,10 @@ button.link.danger { color: #ff8a80 !important; }
 
 /* ---------- notes panel ---------- */
 #notesView { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-#notesView[hidden] { display: none !important; }
+#notesView#sitesList { list-style: none; margin: 0 0 6px; padding: 0; max-height: 140px; overflow: auto; }
+#sitesList li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
+
+[hidden] { display: none !important; }
 .notesHead { display: flex; gap: 6px; padding: 8px; }
 .notesHead input, .notesHead button {
   height: 26px; background: #26262c; color: var(--text); border: 1px solid var(--border);
@@ -308,6 +311,9 @@ button.link.danger { color: #ff8a80 !important; }
 }
 .popover .check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
 .popover input[type="range"]:disabled { opacity: .45; }
+
+#sitesList { list-style: none; margin: 0 0 6px; padding: 0; max-height: 140px; overflow: auto; }
+#sitesList li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
 
 [hidden] { display: none !important; }
 .thumb {
@@ -415,7 +421,10 @@ button.link.danger { color: #ff8a80 !important; }
 
 /* ---------- notes panel ---------- */
 #notesView { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-#notesView[hidden] { display: none !important; }
+#notesView#sitesList { list-style: none; margin: 0 0 6px; padding: 0; max-height: 140px; overflow: auto; }
+#sitesList li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
+
+[hidden] { display: none !important; }
 .notesHead { display: flex; gap: 6px; padding: 8px; }
 .notesHead input, .notesHead button {
   height: 26px; background: #26262c; color: var(--text); border: 1px solid var(--border);
@@ -472,5 +481,8 @@ button.link.danger { color: #ff8a80 !important; }
 }
 .popover .check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
 .popover input[type="range"]:disabled { opacity: .45; }
+
+#sitesList { list-style: none; margin: 0 0 6px; padding: 0; max-height: 140px; overflow: auto; }
+#sitesList li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
 
 [hidden] { display: none !important; }

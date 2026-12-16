@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>PDF Dark — Document</title>
+  <link rel="stylesheet" href="doc.css">
+  <script src="../lib/docs/mammoth.browser.min.js"></script>
+  <script type="module" src="doc.js"></script>
+</head>
+<body data-font="sans" data-width="normal">
+  <header id="toolbar">
+    <button id="outlineBtn" class="icon" title="Outline (S)" aria-pressed="false">&#9776;</button>
+    <button id="openBtn" title="Open a file (Ctrl+O)">Open</button>
+    <input id="fileInput" type="file" accept=".pdf,.docx,.md,.markdown,.txt,.text,.log,.csv,.tsv" hidden>
+    <span class="sep"></span>
+    <span id="docTitle"></span>
+    <span id="docKind"></span>
+    <span class="spacer"></span>
+    <select id="themeSelect" aria-label="Theme" title="Theme (T cycles)"></select>
+    <span class="sep"></span>
+    <button id="smallerBtn" class="icon" title="Smaller text (Ctrl+-)">A&minus;</button>
+    <span id="sizeOut"></span>
+    <button id="biggerBtn" class="icon" title="Bigger text (Ctrl+=)">A+</button>
+    <button id="fontBtn" title="Serif / sans-serif (F)">Serif</button>
+    <button id="widthBtn" title="Line width (W)">Wide</button>
+    <span class="sep"></span>
+    <button id="saveBtn" title="Save the original file (Ctrl+S)" disabled>Save</button>
+  </header>
+
+  <aside id="outline" aria-label="Outline">
+    <nav id="outlineList"></nav>
+    <p id="outlineEmpty" class="empty">No headings in this document.</p>
+  </aside>
+
+  <main id="scroller" tabindex="0">
+    <article id="doc"></article>
+    <div id="notice" hidden>
+      <p id="noticeText"></p>
+      <div id="noticeActions"></div>
+    </div>
+  </main>
+
+  <div id="dropOverlay" hidden>Drop a file to open it</div>
+</body>
+</html>

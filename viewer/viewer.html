@@ -13,7 +13,7 @@
   <header id="toolbar">
     <button id="sidebarBtn" class="icon" title="Contents &amp; pages (S)" aria-pressed="false">&#9776;</button>
     <button id="openBtn" title="Open a local PDF (Ctrl+O)">Open</button>
-    <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+    <input id="fileInput" type="file" accept=".pdf,.docx,.md,.markdown,.txt,.text,.log,.csv,.tsv" hidden>
     <span class="sep"></span>
     <button id="prevBtn" class="icon" title="Previous page (K)">&#8249;</button>
     <input id="pageInput" type="number" min="1" value="1" aria-label="Page number">
@@ -167,17 +167,21 @@
       <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Find (Enter / Shift+Enter)</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td><td>Zoom in / out / fit width</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>S</kbd></td><td>Open / save a copy</td></tr>
-      <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>From any tab: open the current PDF here</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>From any tab: open its PDF/document here, or make the website dark</td></tr>
     </table>
     <h2>Your data</h2>
     <label class="check"><input id="resumeToggle" type="checkbox"> Reopen PDFs where I left off</label>
     <p class="hint">Reading positions and highlights are stored only in this browser, keyed by a hash of the PDF's contents. No URLs or file names are kept.</p>
+    <h2>Always-dark websites</h2>
+    <p class="hint">Add a site by right-clicking the PDF Dark toolbar button → <em>Always use dark mode on this site</em>. Removing a site also gives back its access.</p>
+    <ul id="sitesList"></ul>
+    <p id="sitesEmpty" class="hint">No sites yet.</p>
     <div class="dialogActions">
       <button id="clearPositions" class="link">Forget all reading positions</button>
       <button id="helpClose">Close</button>
     </div>
   </dialog>
 
-  <div id="dropOverlay" hidden>Drop a PDF to open it</div>
+  <div id="dropOverlay" hidden>Drop a PDF or document to open it</div>
 </body>
 </html>

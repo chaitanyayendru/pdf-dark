@@ -5,21 +5,27 @@ permalink: /privacy
 
 # Privacy Policy
 
-_Last updated: December 12, 2026_
+_Last updated: December 16, 2026_
 
 PDF Dark doesn't collect, transmit, sell or share any personal information.
 
 **What the extension accesses**
-- **The PDF you ask it to open.** This happens only when you click the extension,
-  use its shortcut or its context-menu item, or open a file in the viewer. The PDF
-  is downloaded directly from the site that hosts it, the same way your browser
-  would download it. It's then rendered on your device and isn't sent anywhere else.
+- **The file you ask it to open** (PDF, Word, Markdown, text or CSV). This happens
+  only when you click the extension, use its shortcut or its context-menu item, or
+  open a file in a viewer. The file is downloaded directly from the site that hosts
+  it, the same way your browser would download it. It's then rendered on your
+  device and isn't sent anywhere else.
+- **The website you make dark.** When you click the button on a normal web page,
+  the extension adds a dark-mode stylesheet to that tab. It doesn't read, collect
+  or send the page's content.
 - **Sites you approve.** If you grant access to a specific site, the extension uses
-  it only to download PDFs you open from that site. You can revoke it at any time
-  on the browser's extension details page.
+  it only to download files you open from that site, or, for **Always dark** sites,
+  to apply the dark stylesheet there. You can revoke it at any time from the
+  extension's settings (**?**) or the browser's extension details page.
 
 **What is stored, and where**
 All of the following stays on your device, in the browser's extension storage:
+- The list of websites you set to **Always dark**.
 - Display preferences: dark mode style, brightness, contrast and warmth, sidebar
   and two-page layout.
 - Reading positions, if you leave that feature on: the page number and zoom for up
@@ -41,7 +47,7 @@ PDF Dark itself receives nothing.
 
 **What the extension never does**
 - It doesn't use analytics, telemetry, crash reporting or ads.
-- It makes no network requests except to download the PDF you asked to open.
+- It makes no network requests except to download the file you asked to open.
   (Online read-aloud voices are requested by the browser, and only if you turn them on.)
 - It doesn't load remote code. All code is bundled in the extension.
 - It doesn't run JavaScript embedded in PDFs.

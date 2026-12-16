@@ -1,5 +1,7 @@
 import * as pdfjsLib from '../lib/pdf.min.mjs';
-import { takePdf } from '../shared/store.js';
+import { takePdf, putPdf } from '../shared/store.js';
+import { sniffKind, kindFromName, FILE_ACCEPT, DOC_KINDS } from '../shared/kinds.js';
+import { listSites, disableSite } from '../shared/sites.js';
 import { Sidebar } from './sidebar.js';
 import { THEMES, themeOf, pageColorsFor, applyThemeCss } from './themes.js';
 import { Highlights, HL_COLORS } from './highlights.js';
@@ -328,7 +330,29 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 // ---------- help / settings dialog ----------
-$('helpBtn').addEventListener('click', () => $('helpDialog').showModal());
+$('helpBtn').addEventListener('click', openHelp);
+function openHelp() {
+  renderSites();
+  $('helpDialog').showModal();
+}
+async function renderSites() {
+  const sites = await listSites().catch(() => []);
+  $('sitesEmpty').hidden = sites.length > 0;
+  $('sitesList').replaceChildren(...sites.map((origin) => {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = origin.replace(/^https?:\/\//, '');
+    const rm = document.createElement('button');
+    rm.className = 'link danger';
+    rm.textContent = 'Remove';
+    rm.addEventListener('click', async () => {
+      await disableSite(origin);
+      renderSites();
+    });
+    li.append(name, rm);
+    return li;
+  }));
+}
 $('helpClose').addEventListener('click', () => $('helpDialog').close());
 $('resumeToggle').addEventListener('change', (e) => {
   state.resume = e.target.checked;
@@ -559,12 +583,26 @@ $('fileInput').addEventListener('change', async (e) => {
 
 async function openLocalFile(file) {
   try {
-    if (file.size > MAX_BYTES) throw new Error('This PDF is larger than 300 MB.');
-    await openBytes(new Uint8Array(await file.arrayBuffer()), file.name);
+    if (file.size > MAX_BYTES) throw new Error('This file is larger than 300 MB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const kind = sniffKind(bytes, file.name, file.type);
+    if (DOC_KINDS.includes(kind)) return handOffToDocViewer(bytes, file.name, kind);
+    if (kind !== 'pdf') {
+      throw new Error(/\.doc$/i.test(file.name)
+        ? 'Old .doc files aren\'t supported. Save it as .docx or PDF first.'
+        : 'PDF Dark opens PDF, DOCX, Markdown, TXT and CSV files.');
+    }
+    await openBytes(bytes, file.name);
     history.replaceState(null, '', location.pathname);
   } catch (err) {
     showError(err);
   }
+}
+
+async function handOffToDocViewer(bytes, name, kind) {
+  const id = crypto.randomUUID();
+  await putPdf(id, `file:///${encodeURIComponent(name)}`, bytes.buffer, kind);
+  location.assign(chrome.runtime.getURL(`viewer/doc.html#${new URLSearchParams({ id })}`));
 }
 
 $('prevBtn').addEventListener('click', () => viewer.previousPage());
@@ -686,7 +724,7 @@ window.addEventListener('keydown', (e) => {
     w: () => setSpread(viewer.spreadMode === SpreadMode.NONE),
     r: () => (e.shiftKey ? rotate() : toggleSpeech()),
     f: togglePresentation,
-    '?': () => $('helpDialog').showModal(),
+    '?': openHelp,
     Escape: () => {
       toggleTunePanel(false);
       if (readAloud.active) readAloud.stop();
@@ -971,7 +1009,7 @@ function paletteItems(q) {
     renderTune();
   });
   cmd('Save a copy', 'Ctrl+S', saveCopy);
-  cmd('Keyboard shortcuts & settings', '?', () => $('helpDialog').showModal());
+  cmd('Keyboard shortcuts & settings', '?', openHelp);
   for (const m of MODES) cmd(`Style: ${m[0].toUpperCase()}${m.slice(1)}`, 'D', () => applyMode(m));
   for (const [id, t] of Object.entries(THEMES)) {
     items.push({ group: 'Themes', label: `Theme: ${t.name}`, hideWhenEmpty: true, run: () => applyTheme(id) });
@@ -1016,11 +1054,25 @@ async function loadFromHash() {
     history.replaceState(null, '', src ? `#${new URLSearchParams({ src })}` : location.pathname);
     ownHashEdit = false;
     const rec = await takePdf(id).catch(() => null);
+    if (rec?.data && rec.kind && rec.kind !== 'pdf') return handOffToDocViewer(new Uint8Array(rec.data), nameFromUrl(rec.src), rec.kind);
     if (rec?.data) return openBytes(new Uint8Array(rec.data), nameFromUrl(rec.src));
+  }
+  if (src && DOC_KINDS.includes(kindFromName(src))) {
+    return location.replace(chrome.runtime.getURL(`viewer/doc.html#${new URLSearchParams({ src })}`));
   }
   if (src) return loadFromSrc(src);
 
-  showNotice('Open a PDF to read it in dark mode.\nYou can also drop a file here, or press Alt+Shift+D while viewing any PDF.', [
+  if (params.get('notice') === 'fileaccess') {
+    return showNotice(
+      'PDF Dark can\'t see local files yet.\nTo open a PDF or document straight from its tab, turn on "Allow access to file URLs" for PDF Dark. Or pick the file here:',
+      [
+        { label: 'Choose file…', onClick: () => $('fileInput').click() },
+        { label: 'Open extension settings', secondary: true, onClick: openExtensionSettings },
+      ],
+    );
+  }
+
+  showNotice('Open a PDF, DOCX, Markdown, TXT or CSV file to read it in dark mode.\nYou can also drop a file here. On any website, the toolbar button (Alt+Shift+D) makes the page itself dark.', [
     { label: 'Choose file…', onClick: () => $('fileInput').click() },
   ]);
 }
